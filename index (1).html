@@ -1,0 +1,1456 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPanel — Dziennik elektroniczny</title>
+<style>
+:root{
+ --navy:#142b50;--blue:#2456a6;--accent:#3978df;
+ --bg:#f3f6fb;--card:#fff;--text:#24334b;--muted:#7c8ba3;
+ --border:#e5eaf2;--green:#16a36a;--red:#dc5261;
+ --orange:#e99a37;--shadow:0 5px 22px #172b4d0b;
+}
+body.dark{
+ --bg:#101827;--card:#1b293d;--text:#e9effa;
+ --muted:#a0aec2;--border:#304057;--navy:#101c30;
+ --shadow:0 5px 22px #0003;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,Segoe UI,Arial,sans-serif;transition:.2s}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+#loginPage{min-height:100vh;display:grid;place-items:center;
+background:linear-gradient(140deg,#10264a,#2456a6)}
+.login-card{width:min(430px,93%);background:white;padding:34px;
+border-radius:18px;box-shadow:0 20px 70px #0004;color:#24334b}
+.logo{font-size:27px;font-weight:800;color:#2456a6}
+.logo span{color:#e5a33b}
+.login-card h2{margin-bottom:5px}
+.login-card p{color:#7c8ba3;font-size:14px}
+.field{margin:14px 0}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--border);
+border-radius:9px;background:var(--card);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:85px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:11px 16px;
+background:var(--accent);color:white;font-weight:650}
+.btn:hover{filter:brightness(1.08)}
+.btn.secondary{background:#eaf0fa;color:#2456a6}
+.btn.danger{background:#dc5261}
+.btn.success{background:#159a67}
+.btn.small{padding:7px 10px;font-size:12px}
+.btn.full{width:100%}
+.login-links{display:flex;justify-content:space-between;margin-top:15px}
+.login-links button{border:0;background:none;color:#2456a6;font-weight:600}
+#app{min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;
+background:var(--navy);color:white;padding:23px 15px;z-index:5;
+overflow-y:auto;transition:.2s}
+.sidebar .logo{color:white;margin:0 10px 28px}
+.sidebar .logo span{color:#f3bd62}
+.nav-label{font-size:10px;color:#8fa4c4;text-transform:uppercase;
+letter-spacing:1.5px;margin:20px 10px 8px}
+.nav-btn{width:100%;border:0;background:transparent;color:#c5d2e7;
+text-align:left;padding:12px 13px;border-radius:9px;margin:2px 0;
+font-size:13px;display:flex;gap:12px;align-items:center}
+.nav-btn:hover,.nav-btn.active{background:#ffffff19;color:white}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:68px;background:var(--card);border-bottom:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;padding:0 27px;
+position:sticky;top:0;z-index:4}
+.top-left{display:flex;align-items:center;gap:13px}
+.topbar h3{margin:0;font-size:16px}
+.top-actions{display:flex;align-items:center;gap:12px}
+.icon-btn{border:0;background:var(--bg);color:var(--text);
+width:38px;height:38px;border-radius:10px;font-size:17px}
+.avatar{width:35px;height:35px;background:#dce8ff;color:#2456a6;
+border-radius:50%;display:grid;place-items:center;font-weight:800}
+.content{padding:27px;max-width:1500px;margin:auto}
+.page-title{display:flex;align-items:center;justify-content:space-between;
+gap:15px;flex-wrap:wrap;margin-bottom:23px}
+.page-title h1{font-size:25px;margin:0}
+.page-title p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--border);
+border-radius:13px;padding:19px;box-shadow:var(--shadow);min-width:0}
+.stat{display:flex;align-items:center;justify-content:space-between}
+.stat-icon{width:43px;height:43px;border-radius:12px;
+display:grid;place-items:center;font-size:21px;background:#eaf1ff}
+.stat strong{font-size:26px;display:block;margin-top:12px}
+.stat small{color:var(--muted)}
+.section{margin-top:22px}
+.section h2{font-size:17px;margin:0 0 15px}
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:17px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-weight:650;background:var(--bg)}
+th,td{padding:12px 10px;border-bottom:1px solid var(--border)}
+td{vertical-align:middle}
+.table-wrap{overflow-x:auto}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;
+font-size:11px;font-weight:700;background:#eaf1ff;color:#2456a6}
+.pill.green{background:#dff7eb;color:#168457}
+.pill.red{background:#ffe5e8;color:#c33e4e}
+.pill.orange{background:#fff0d9;color:#b2761c}
+.muted{color:var(--muted)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{padding:13px;border-radius:9px;background:#fff2d9;
+color:#92621c;font-size:12px;margin:12px 0}
+body.dark .notice{background:#4b3b20;color:#f8d99a}
+.message{padding:13px;border-bottom:1px solid var(--border)}
+.message b{font-size:13px}
+.message p{font-size:13px;margin:7px 0}
+.modal{position:fixed;inset:0;background:#07152b99;z-index:20;
+display:grid;place-items:center;padding:15px}
+.modal-box{background:var(--card);border-radius:15px;width:min(600px,100%);
+max-height:90vh;overflow:auto;padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:center}
+.modal-head h2{font-size:19px}
+.toast{position:fixed;bottom:22px;right:22px;background:#17345e;color:white;
+padding:14px 19px;border-radius:10px;z-index:40;box-shadow:var(--shadow)}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{min-height:65px;background:var(--bg);border-radius:7px;padding:7px;font-size:12px}
+.day.today{outline:2px solid var(--accent)}
+.day.event{background:#e5efff}
+.day b{display:block}
+.mobile-menu{display:none}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:750px){
+ .sidebar{transform:translateX(-100%)}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0}
+ .mobile-menu{display:inline-grid;place-items:center}
+ .content{padding:17px}
+ .topbar{padding:0 15px}
+ .two-col{grid-template-columns:1fr}
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:430px){
+ .grid{grid-template-columns:1fr}
+ .form-grid{grid-template-columns:1fr}
+ .topbar h3{font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+ <div class="login-card">
+  <div class="logo">Edu<span>Panel</span></div>
+  <h2 id="authTitle">Witaj ponownie!</h2>
+  <p id="authDescription">Zaloguj się do dziennika elektronicznego.</p>
+  <form id="loginForm">
+   <div class="field"><label>E-mail</label><input id="loginEmail" type="email" required></div>
+   <div class="field"><label>Hasło</label><input id="loginPassword" type="password" required></div>
+   <button class="btn full" type="submit">Zaloguj się</button>
+  </form>
+  <div id="registerForm" class="hidden">
+   <div class="field"><label>Imię</label><input id="regFirst"></div>
+   <div class="field"><label>Nazwisko</label><input id="regLast"></div>
+   <div class="field"><label>E-mail</label><input id="regEmail" type="email"></div>
+   <div class="field"><label>Hasło</label><input id="regPassword" type="password" minlength="6"></div>
+   <div class="field"><label>Rodzaj konta</label>
+    <select id="regRole" onchange="registrationFields()">
+     <option value="teacher">Nauczyciel</option>
+     <option value="parent">Rodzic</option>
+     <option value="student">Uczeń</option>
+    </select>
+   </div>
+   <div class="field" id="codeField"><label>Jednorazowy kod</label><input id="regCode"></div>
+   <button class="btn full" onclick="register(event)">Utwórz konto</button>
+  </div>
+  <div class="login-links">
+   <button id="switchAuth" onclick="switchAuth()">Rejestracja</button>
+   <button onclick="showToast('Skontaktuj się z administratorem szkoły.')">Pomoc</button>
+  </div>
+  <p style="font-size:10px;margin-top:25px">EduPanel • Demonstracyjny dziennik elektroniczny</p>
+ </div>
+</div>
+
+<div id="app" class="hidden">
+ <aside class="sidebar" id="sidebar">
+  <div class="logo">Edu<span>Panel</span></div>
+  <div class="nav-label">Główne menu</div>
+  <div id="navigation"></div>
+  <div class="nav-label">Konto</div>
+  <button class="nav-btn" onclick="navigate('profile')">👤 Mój profil</button>
+  <button class="nav-btn" onclick="toggleTheme()">🌙 Zmień motyw</button>
+  <button class="nav-btn" onclick="logout()">↪ Wyloguj się</button>
+ </aside>
+ <main class="main">
+  <header class="topbar">
+   <div class="top-left">
+    <button class="icon-btn mobile-menu" onclick="toggleSidebar()">☰</button>
+    <h3 id="topTitle">Panel główny</h3>
+   </div>
+   <div class="top-actions">
+    <button class="icon-btn" onclick="navigate('messages')">✉</button>
+    <button class="icon-btn" onclick="navigate('notifications')">♧</button>
+    <div class="avatar" id="avatar">U</div>
+    <span id="topName" style="font-size:12px;font-weight:650"></span>
+   </div>
+  </header>
+  <div class="content" id="content"></div>
+ </main>
+</div>
+
+<div id="modal" class="modal hidden">
+ <div class="modal-box">
+  <div class="modal-head"><h2 id="modalTitle">Formularz</h2>
+   <button class="icon-btn" onclick="closeModal()">✕</button>
+  </div>
+  <div id="modalContent"></div>
+ </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+
+// Firebase configuration for EduPanel
+const firebaseConfig = {
+ apiKey: "AIzaSyA83Bqi1K0DoJld2w07gXomK1B9JGLRf2M",
+ authDomain: "edupanel-3c7ad.firebaseapp.com",
+ projectId: "edupanel-3c7ad",
+ storageBucket: "edupanel-3c7ad.firebasestorage.app",
+ messagingSenderId: "133769671238",
+ appId: "1:133769671238:web:f4be8fbd51bb3c27855047",
+ measurementId: "G-TQL0L6ENL3"
+};
+firebase.initializeApp(firebaseConfig);
+const fbAuth = firebase.auth();
+const fbStore = firebase.firestore();
+let firebaseReady = false;
+let cloudSaveTimer = null;
+const DIRECTOR_UID = "WWYZHnYQ4kYeJakwEIZAtOZPGIU2";
+
+/* =========================
+   BAZA DANYCH DEMONSTRACYJNA
+========================= */
+
+const DBKEY="edupanel_database_v1";
+const SESSIONKEY="edupanel_session_v1";
+
+const roles={
+ director:"Dyrektor",teacher:"Nauczyciel",
+ pedagogue:"Pedagog",student:"Uczeń",parent:"Rodzic"
+};
+
+function uid(){
+ return "id_"+Date.now().toString(36)+Math.random().toString(36).slice(2,9);
+}
+
+function initialData(){
+ const students=[
+  {id:"s1",first:"Jan",last:"Kowalski",classId:"c1"},
+  {id:"s2",first:"Anna",last:"Nowak",classId:"c1"},
+  {id:"s3",first:"Piotr",last:"Wiśniewski",classId:"c1"},
+  {id:"s4",first:"Zofia",last:"Wójcik",classId:"c1"}
+ ];
+ return {
+  version:1,
+  users:[],
+  students,
+  classes:[{id:"c1",name:"1C",studentIds:students.map(s=>s.id),teacherIds:[]}],
+  subjects:["Matematyka","Język polski","Język angielski","Historia","Biologia"],
+  grades:[
+   {id:uid(),studentId:"s1",subject:"Matematyka",value:5,weight:2,description:"Kartkówka",date:today()},
+   {id:uid(),studentId:"s1",subject:"Język polski",value:4,weight:1,description:"Odpowiedź",date:today()},
+   {id:uid(),studentId:"s2",subject:"Matematyka",value:3,weight:2,description:"Kartkówka",date:today()},
+   {id:uid(),studentId:"s3",subject:"Historia",value:5,weight:1,description:"Aktywność",date:today()}
+  ],
+  behavior:[
+   {id:uid(),studentId:"s1",type:"positive",text:"Aktywny udział w lekcji.",date:today(),author:"System"},
+   {id:uid(),studentId:"s2",type:"negative",text:"Brak pracy domowej.",date:today(),author:"System"}
+  ],
+  attendance:[],
+  homework:[
+   {id:uid(),classId:"c1",subject:"Matematyka",title:"Zadania z podręcznika",date:future(2),description:"Zadania 1–5"}
+  ],
+  tests:[
+   {id:uid(),classId:"c1",subject:"Historia",title:"Sprawdzian",date:future(5)}
+  ],
+  meetings:[],
+  messages:[],
+  notifications:[],
+  teacherCodes:[],
+  parentCodes:[],
+  events:[],
+  notes:[],
+  activity:[],
+  settings:{schoolName:"Szkoła Demonstracyjna",year:"2026/2027"}
+ };
+}
+
+function today(){
+ return new Date().toISOString().slice(0,10);
+}
+function future(days){
+ const d=new Date();d.setDate(d.getDate()+days);
+ return d.toISOString().slice(0,10);
+}
+function loadDB(){
+ try{
+  const raw=localStorage.getItem(DBKEY);
+  if(!raw)return initialData();
+  const data=JSON.parse(raw);
+  if(!data.users||!data.students||!data.classes)throw Error();
+  return data;
+ }catch(e){
+  console.error("Błąd bazy danych:",e);
+  return initialData();
+ }
+}
+
+let db=loadDB();
+let currentUser=null;
+let currentPage="dashboard";
+let authMode="login";
+
+function save(){
+ try{localStorage.setItem(DBKEY,JSON.stringify(db))}
+ catch(e){showToast("Nie udało się zapisać danych lokalnie.")}
+ // Wspólna baza aplikacji jest zapisywana w chmurze wyłącznie przez dyrektora.
+ if(firebaseReady && currentUser?.role === "director"){
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(async()=>{
+   try{
+    await fbStore.collection("appData").doc("main").set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   }catch(err){console.error(err);showToast("Nie udało się zsynchronizować danych z Firebase: "+err.message)}
+  },500);
+ }
+}
+save();
+
+function logActivity(action){
+ db.activity.unshift({
+  id:uid(),user:currentUser?.email||"system",
+  action,date:new Date().toLocaleString("pl-PL")
+ });
+ db.activity=db.activity.slice(0,500);
+ save();
+}
+function showToast(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;t.classList.remove("hidden");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.classList.add("hidden"),3000);
+}
+
+/* =========================
+   LOGOWANIE I REJESTRACJA
+========================= */
+
+function switchAuth(){
+ authMode=authMode==="login"?"register":"login";
+ document.getElementById("loginForm").classList.toggle("hidden");
+ document.getElementById("registerForm").classList.toggle("hidden");
+ document.getElementById("authTitle").textContent=authMode==="login"?"Witaj ponownie!":"Utwórz konto";
+ document.getElementById("authDescription").textContent=authMode==="login"?"Zaloguj się do dziennika.":"Wypełnij formularz rejestracyjny.";
+ document.getElementById("switchAuth").textContent=authMode==="login"?"Rejestracja":"Powrót do logowania";
+}
+
+function registrationFields(){
+ const role=document.getElementById("regRole").value;
+ document.getElementById("codeField").classList.toggle("hidden",role==="student");
+}
+
+function findUser(email){
+ return db.users.find(u=>u.email.toLowerCase()===email.toLowerCase());
+}
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ try{
+  const credential=await fbAuth.signInWithEmailAndPassword(email,password);
+  const uid=credential.user.uid;
+  const profileSnap=await fbStore.collection("users").doc(uid).get();
+  if(!profileSnap.exists){await fbAuth.signOut();showToast("Brak profilu w Firestore. Skontaktuj się z dyrektorem.");return}
+  const rawProfile=profileSnap.data();
+  const profile={id:uid,...rawProfile,first:rawProfile.first||rawProfile.name||"Dyrektor",last:rawProfile.last||"",email:rawProfile.email||email};
+  if(profile.blocked){await fbAuth.signOut();showToast("To konto zostało zablokowane.");return}
+  if(uid===DIRECTOR_UID && profile.role!=="director"){
+   await fbStore.collection("users").doc(uid).update({role:"director"});profile.role="director";
+  }
+  if(profile.role==="director"){
+   const mainSnap=await fbStore.collection("appData").doc("main").get();
+   if(mainSnap.exists && mainSnap.data().data) db={...initialData(),...mainSnap.data().data};
+   const usersSnap=await fbStore.collection("users").get();
+   db.users=usersSnap.docs.map(d=>{const x=d.data();return {id:d.id,...x,first:x.first||x.name||"Dyrektor",last:x.last||"",email:x.email||""}});
+   firebaseReady=true;
+  }else{
+   // Zwykłe konto nie pobiera danych całej szkoły; aktualny zestaw funkcji administracyjnych
+   // jest dostępny wyłącznie dla dyrektora do czasu skonfigurowania osobnych reguł ról.
+   db.users=[profile]; firebaseReady=false;
+  }
+  login(profile);
+ }catch(err){console.error(err);showToast("Logowanie nieudane: "+(err.code||err.message))}
+});
+
+async function register(e){
+ e.preventDefault();
+ const first=document.getElementById("regFirst").value.trim();
+ const last=document.getElementById("regLast").value.trim();
+ const email=document.getElementById("regEmail").value.trim();
+ const password=document.getElementById("regPassword").value;
+ const role=document.getElementById("regRole").value;
+ if(!first||!last||!email||password.length<6){showToast("Uzupełnij wszystkie pola. Hasło musi mieć minimum 6 znaków.");return}
+ // Samodzielna rejestracja jest ograniczona do ucznia. Nauczyciel i rodzic
+ // wymagają osobnego, bezpiecznego procesu zaproszeń.
+ if(role!=="student"){showToast("Rejestracja nauczyciela i rodzica wymaga zaproszenia od dyrektora. Na razie wybierz Uczeń.");return}
+ try{
+  const credential=await fbAuth.createUserWithEmailAndPassword(email,password);
+  const uid=credential.user.uid;
+  const profile={first,last,email,role:"student",blocked:false,classes:[],studentId:uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await fbStore.collection("users").doc(uid).set(profile);
+  showToast("Konto ucznia zostało utworzone. Możesz się zalogować.");
+  await fbAuth.signOut();
+  document.getElementById("regPassword").value="";
+  switchAuth();
+ }catch(err){console.error(err);showToast("Rejestracja nieudana: "+(err.code||err.message))}
+}
+
+function login(user){
+ currentUser=user;
+ sessionStorage.setItem(SESSIONKEY,user.id);
+ document.getElementById("loginPage").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("topName").textContent=user.first+" "+user.last;
+ document.getElementById("avatar").textContent=user.first[0].toUpperCase();
+ buildNavigation();
+ logActivity("Logowanie");
+ navigate("dashboard");
+}
+
+function logout(){
+ if(currentUser)logActivity("Wylogowanie");
+ currentUser=null;
+ sessionStorage.removeItem(SESSIONKEY);
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("loginPage").classList.remove("hidden");
+}
+
+// Sesję przywraca Firebase Authentication, a nie lokalny identyfikator.
+fbAuth.onAuthStateChanged(async authUser=>{
+ if(!authUser)return;
+ try{
+  const snap=await fbStore.collection("users").doc(authUser.uid).get();
+  if(!snap.exists)return;
+  const rawProfile=snap.data();
+  const profile={id:authUser.uid,...rawProfile,first:rawProfile.first||rawProfile.name||"Dyrektor",last:rawProfile.last||"",email:rawProfile.email||authUser.email||""};
+  if(authUser.uid===DIRECTOR_UID){
+   const main=await fbStore.collection("appData").doc("main").get();
+   if(main.exists && main.data().data) db={...initialData(),...main.data().data};
+   const all=await fbStore.collection("users").get();
+   db.users=all.docs.map(d=>{const x=d.data();return {id:d.id,...x,first:x.first||x.name||"Dyrektor",last:x.last||"",email:x.email||""}});
+   firebaseReady=true;
+  }
+  if(!profile.blocked)login(profile);
+ }catch(err){console.error("Firebase session restore:",err);showToast("Nie udało się wczytać profilu z Firebase.")}
+});
+
+/* =========================
+   UPRAWNIENIA
+========================= */
+
+function isDirector(){return currentUser?.role==="director"}
+function isTeacher(){return currentUser?.role==="teacher"}
+function isPedagogue(){return currentUser?.role==="pedagogue"}
+function isStudent(){return currentUser?.role==="student"}
+function isParent(){return currentUser?.role==="parent"}
+
+function requireRole(allowed){
+ if(!currentUser||!allowed.includes(currentUser.role)){
+  showToast("Nie masz uprawnień do tej operacji.");return false;
+ }
+ return true;
+}
+
+function allowedStudentIds(){
+ if(isDirector()||isPedagogue())return db.students.map(s=>s.id);
+ if(isTeacher()){
+  const classes=db.classes.filter(c=>c.teacherIds.includes(currentUser.id));
+  return classes.flatMap(c=>c.studentIds);
+ }
+ if(isStudent())return [currentUser.studentId];
+ if(isParent())return [currentUser.studentId];
+ return [];
+}
+
+function canManageStudent(id){
+ if(isDirector()||isPedagogue())return true;
+ if(isTeacher())return allowedStudentIds().includes(id);
+ return false;
+}
+
+function studentById(id){return db.students.find(s=>s.id===id)}
+function classById(id){return db.classes.find(c=>c.id===id)}
+function studentName(id){
+ const s=studentById(id);
+ return s?s.first+" "+s.last:"Nieznany uczeń";
+}
+function average(id){
+ const arr=db.grades.filter(g=>g.studentId===id);
+ if(!arr.length)return "—";
+ const sum=arr.reduce((a,g)=>a+Number(g.value)*Number(g.weight||1),0);
+ const weight=arr.reduce((a,g)=>a+Number(g.weight||1),0);
+ return (sum/weight).toFixed(2);
+}
+function myStudentId(){
+ return isStudent()?currentUser.studentId:isParent()?currentUser.studentId:null;
+}
+
+/* =========================
+   MENU I NAWIGACJA
+========================= */
+
+const menus={
+ director:[
+  ["dashboard","⌂","Pulpit"],
+  ["students","♙","Uczniowie"],
+  ["classes","▦","Klasy"],
+  ["accounts","♧","Konta użytkowników"],
+  ["teacherCodes","⌑","Kody nauczycieli"],
+  ["parentCodes","⌑","Kody rodzica"],
+  ["grades","★","Dziennik ocen"],
+  ["behavior","✦","Uwagi i pochwały"],
+  ["attendance","✓","Frekwencja"],
+  ["homework","▤","Zadania domowe"],
+  ["tests","▣","Sprawdziany"],
+  ["meetings","▦","Zebrania"],
+  ["calendar","▦","Kalendarz"],
+  ["messages","✉","Wiadomości"],
+  ["activity","◷","Historia aktywności"],
+  ["settings","⚙","Ustawienia szkoły"],
+  ["data","⇧","Kopia danych"]
+ ],
+ teacher:[
+  ["dashboard","⌂","Pulpit"],
+  ["students","♙","Moi uczniowie"],
+  ["grades","★","Oceny"],
+  ["behavior","✦","Uwagi i pochwały"],
+  ["attendance","✓","Frekwencja"],
+  ["homework","▤","Zadania domowe"],
+  ["tests","▣","Sprawdziany"],
+  ["meetings","▦","Zebrania"],
+  ["calendar","▦","Kalendarz"],
+  ["messages","✉","Wiadomości"]
+ ],
+ pedagogue:[
+  ["dashboard","⌂","Pulpit"],
+  ["students","♙","Uczniowie"],
+  ["grades","★","Oceny"],
+  ["behavior","✦","Uwagi i pochwały"],
+  ["attendance","✓","Frekwencja"],
+  ["meetings","▦","Spotkania z rodzicami"],
+  ["notes","▤","Notatki pedagoga"],
+  ["messages","✉","Wiadomości"]
+ ],
+ student:[
+  ["dashboard","⌂","Pulpit"],
+  ["grades","★","Moje oceny"],
+  ["behavior","✦","Uwagi i pochwały"],
+  ["attendance","✓","Frekwencja"],
+  ["homework","▤","Zadania domowe"],
+  ["tests","▣","Sprawdziany"],
+  ["calendar","▦","Kalendarz"],
+  ["meetings","▦","Zebrania"],
+  ["messages","✉","Wiadomości"]
+ ],
+ parent:[
+  ["dashboard","⌂","Pulpit dziecka"],
+  ["grades","★","Oceny dziecka"],
+  ["behavior","✦","Uwagi i pochwały"],
+  ["attendance","✓","Frekwencja"],
+  ["homework","▤","Zadania domowe"],
+  ["tests","▣","Sprawdziany"],
+  ["calendar","▦","Kalendarz"],
+  ["meetings","▦","Zebrania"],
+  ["messages","✉","Wiadomości"],
+  ["excuses","✓","Usprawiedliwienia"]
+ ]
+};
+
+function buildNavigation(){
+ document.getElementById("navigation").innerHTML=menus[currentUser.role].map(m=>
+ `<button class="nav-btn ${currentPage===m[0]?"active":""}" onclick="navigate('${m[0]}')">
+ ${m[1]} ${m[2]}</button>`
+ ).join("");
+}
+
+const pageTitles={
+ dashboard:"Pulpit",students:"Uczniowie",classes:"Klasy",
+ accounts:"Konta użytkowników",teacherCodes:"Kody nauczycieli",
+ parentCodes:"Kody rodzica",grades:"Dziennik ocen",
+ behavior:"Uwagi i pochwały",attendance:"Frekwencja",
+ homework:"Zadania domowe",tests:"Sprawdziany",
+ meetings:"Zebrania",calendar:"Kalendarz",messages:"Wiadomości",
+ activity:"Historia aktywności",settings:"Ustawienia szkoły",
+ data:"Zarządzanie danymi",profile:"Mój profil",
+ notifications:"Powiadomienia",notes:"Notatki pedagoga",
+ excuses:"Usprawiedliwienia"
+};
+
+function navigate(page){
+ if(!pageTitles[page])return;
+ const allowed=menus[currentUser.role].some(m=>m[0]===page)||page==="profile"||page==="notifications";
+ if(!allowed){showToast("Ta sekcja jest niedostępna.");return}
+ currentPage=page;
+ document.getElementById("topTitle").textContent=pageTitles[page]||"EduPanel";
+ document.getElementById("sidebar").classList.remove("open");
+ buildNavigation();
+ renderPage();
+}
+
+function toggleSidebar(){document.getElementById("sidebar").classList.toggle("open")}
+function toggleTheme(){document.body.classList.toggle("dark");localStorage.setItem("edupanel_theme",document.body.classList.contains("dark")?"dark":"light")}
+if(localStorage.getItem("edupanel_theme")==="dark")document.body.classList.add("dark");
+
+/* =========================
+   WIDOKI
+========================= */
+
+function renderPage(){
+ const el=document.getElementById("content");
+ const pages={
+ dashboard:dashboardPage,students:studentsPage,classes:classesPage,
+ accounts:accountsPage,teacherCodes:teacherCodesPage,
+ parentCodes:parentCodesPage,grades:gradesPage,
+ behavior:behaviorPage,attendance:attendancePage,
+ homework:homeworkPage,tests:testsPage,meetings:meetingsPage,
+ calendar:calendarPage,messages:messagesPage,
+ activity:activityPage,settings:settingsPage,data:dataPage,
+ profile:profilePage,notifications:notificationsPage,
+ notes:notesPage,excuses:excusesPage
+ };
+ try{el.innerHTML=pages[currentPage]()}
+ catch(e){console.error(e);el.innerHTML="<div class='card'>Wystąpił błąd wyświetlania strony.</div>"}
+}
+
+function heading(title,subtitle,action=""){
+ return `<div class="page-title"><div><h1>${title}</h1><p>${subtitle}</p></div>${action}</div>`;
+}
+function statCard(icon,title,value,description){
+ return `<div class="card"><div class="stat"><span>${title}</span><div class="stat-icon">${icon}</div></div><strong>${value}</strong><small>${description}</small></div>`;
+}
+function table(headers,rows){
+ return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.join(""):`<tr><td colspan="${headers.length}" class="empty">Brak danych do wyświetlenia.</td></tr>`}</tbody></table></div>`;
+}
+function row(cells){return `<tr>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`}
+
+function dashboardPage(){
+ const ids=allowedStudentIds();
+ const grades=db.grades.filter(g=>ids.includes(g.studentId));
+ const messages=db.messages.filter(m=>m.to===currentUser.id||m.to==="all");
+ const notices=db.behavior.filter(b=>ids.includes(b.studentId));
+ const avg=grades.length?(grades.reduce((a,g)=>a+Number(g.value),0)/grades.length).toFixed(2):"—";
+ let title="Witaj, "+currentUser.first+"!";
+ let info="Oto najważniejsze informacje z dziennika.";
+
+ if(isDirector()){
+  title="Panel dyrektora";
+  info="Zarządzaj szkołą i monitoruj jej funkcjonowanie.";
+ }
+ if(isTeacher())title="Panel nauczyciela";
+ if(isPedagogue())title="Panel pedagoga";
+ if(isStudent())title="Witaj, "+currentUser.first+"!";
+ if(isParent())title="Dziennik Twojego dziecka";
+
+ const cards=isDirector()?[
+  statCard("♙","Uczniowie",db.students.length,"Wszystkie konta uczniów"),
+  statCard("♧","Użytkownicy",db.users.length,"Wszystkie konta"),
+  statCard("▦","Klasy",db.classes.length,"Utworzone klasy"),
+  statCard("★","Oceny",db.grades.length,"Wpisy w dzienniku")
+ ].join(""):[
+  statCard("★","Średnia ocen",avg,"Aktualna średnia"),
+  statCard("✦","Uwagi i pochwały",notices.length,"Wpisy w dzienniku"),
+  statCard("✉","Wiadomości",messages.length,"Dostępne wiadomości"),
+  statCard("✓","Zadania",db.homework.filter(h=>isDirector()||isStudent()||isParent()||classForUser().includes(h.classId)).length,"Zadania domowe")
+ ].join("");
+
+ const upcoming=db.tests.filter(t=>t.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+ return heading(title,info)+
+ `<div class="grid">${cards}</div>
+ <div class="two-col section">
+ <div class="card"><h2>Najbliższe sprawdziany</h2>
+ ${table(["Przedmiot","Nazwa","Termin"],upcoming.map(t=>row([t.subject,t.title,t.date])))}
+ </div>
+ <div class="card"><h2>Ostatnie informacje</h2>
+ ${db.notifications.filter(n=>n.userId===currentUser.id).slice(-5).reverse().map(n=>`<div class="message"><b>${n.title}</b><p>${n.text}</p><small class="muted">${n.date}</small></div>`).join("")||'<div class="empty">Brak nowych powiadomień.</div>'}
+ </div></div>`;
+}
+
+function classForUser(){
+ if(isDirector()||isPedagogue())return db.classes.map(c=>c.id);
+ if(isTeacher())return db.classes.filter(c=>c.teacherIds.includes(currentUser.id)).map(c=>c.id);
+ const s=studentById(currentUser.studentId);
+ return s?[s.classId]:[];
+}
+
+/* =========================
+   UCZNIOWIE
+========================= */
+
+function studentsPage(){
+ const ids=allowedStudentIds();
+ const students=db.students.filter(s=>ids.includes(s.id));
+ const add=isDirector()?`<button class="btn" onclick="studentForm()">+ Dodaj ucznia</button>`:"";
+ return heading("Lista uczniów","Przegląd uczniów i ich profili.",add)+
+ `<div class="card"><div class="field"><input id="studentSearch" placeholder="Szukaj ucznia..." oninput="filterStudents()"></div>
+ <div id="studentTable">${studentTable(students)}</div></div>`;
+}
+function studentTable(students){
+ return table(["Uczeń","Klasa","Średnia","Profil"],students.map(s=>row([
+ s.first+" "+s.last,classById(s.classId)?.name||"—",average(s.id),
+ `<button class="btn secondary small" onclick="studentProfile('${s.id}')">Otwórz</button>`
+ ])));
+}
+function filterStudents(){
+ const q=document.getElementById("studentSearch").value.toLowerCase();
+ const arr=db.students.filter(s=>allowedStudentIds().includes(s.id)&&
+ (s.first+" "+s.last).toLowerCase().includes(q));
+ document.getElementById("studentTable").innerHTML=studentTable(arr);
+}
+function studentForm(id=null){
+ if(!requireRole(["director"]))return;
+ const s=id?studentById(id):null;
+ openModal(s?"Edytuj ucznia":"Dodaj ucznia",`
+ <form onsubmit="saveStudent(event,'${id||""}')">
+ <div class="form-grid">
+ <div class="field"><label>Imię</label><input id="sf" value="${s?.first||""}" required></div>
+ <div class="field"><label>Nazwisko</label><input id="sl" value="${s?.last||""}" required></div>
+ <div class="field"><label>Klasa</label><select id="sc">${db.classes.map(c=>`<option value="${c.id}" ${s?.classId===c.id?"selected":""}>${c.name}</option>`).join("")}</select></div>
+ </div><button class="btn">Zapisz</button></form>`);
+}
+function saveStudent(e,id){
+ e.preventDefault();
+ const first=document.getElementById("sf").value.trim();
+ const last=document.getElementById("sl").value.trim();
+ const classId=document.getElementById("sc").value;
+ if(id){
+  const s=studentById(id);
+  db.classes.forEach(c=>c.studentIds=c.studentIds.filter(x=>x!==id));
+  Object.assign(s,{first,last,classId});
+ }else{
+  const s={id:uid(),first,last,classId};
+  db.students.push(s);
+ }
+ const c=classById(classId);if(!c.studentIds.includes(id||db.students.at(-1).id))c.studentIds.push(id||db.students.at(-1).id);
+ logActivity("Zmiana danych ucznia: "+first+" "+last);
+ save();closeModal();renderPage();
+}
+function studentProfile(id){
+ if(!allowedStudentIds().includes(id)){showToast("Brak dostępu.");return}
+ const s=studentById(id);
+ const gs=db.grades.filter(g=>g.studentId===id);
+ openModal("Profil ucznia",`
+ <h3>${s.first} ${s.last}</h3>
+ <p>Klasa: ${classById(s.classId)?.name||"—"}</p>
+ <p>Średnia: <b>${average(id)}</b></p>
+ <h3>Oceny</h3>${table(["Przedmiot","Ocena","Data"],gs.map(g=>row([g.subject,g.value,g.date])))}
+ `);
+}
+
+/* =========================
+   KLASY I KONTA
+========================= */
+
+function classesPage(){
+ if(!requireRole(["director"]))return "";
+ const rows=db.classes.map(c=>row([
+ c.name,c.studentIds.length,c.teacherIds.map(id=>db.users.find(u=>u.id===id)?.first+" "+db.users.find(u=>u.id===id)?.last).join(", ")||"—",
+ `<button class="btn secondary small" onclick="editClass('${c.id}')">Edytuj</button>
+ <button class="btn danger small" onclick="deleteClass('${c.id}')">Usuń</button>`
+ ]));
+ return heading("Klasy","Tworzenie klas i przypisywanie użytkowników.",`<button class="btn" onclick="editClass()">+ Nowa klasa</button>`)+
+ `<div class="card">${table(["Klasa","Liczba uczniów","Nauczyciele","Akcje"],rows)}</div>`;
+}
+function editClass(id=null){
+ if(!requireRole(["director"]))return;
+ const c=id?classById(id):null;
+ openModal(c?"Edytuj klasę":"Nowa klasa",`
+ <form onsubmit="saveClass(event,'${id||""}')">
+ <div class="field"><label>Nazwa klasy</label><input id="className" value="${c?.name||""}" required></div>
+ <div class="field"><label>Uczniowie</label><select id="classStudents" multiple size="5">
+ ${db.students.map(s=>`<option value="${s.id}" ${c?.studentIds.includes(s.id)?"selected":""}>${s.first} ${s.last}</option>`).join("")}
+ </select></div>
+ <div class="field"><label>Nauczyciele</label><select id="classTeachers" multiple size="5">
+ ${db.users.filter(u=>u.role==="teacher").map(u=>`<option value="${u.id}" ${c?.teacherIds.includes(u.id)?"selected":""}>${u.first} ${u.last}</option>`).join("")}
+ </select></div><button class="btn">Zapisz</button></form>`);
+}
+function selected(id){return [...document.getElementById(id).selectedOptions].map(o=>o.value)}
+function saveClass(e,id){
+ e.preventDefault();
+ const name=document.getElementById("className").value.trim();
+ if(db.classes.some(c=>c.name.toLowerCase()===name.toLowerCase()&&c.id!==id)){showToast("Taka klasa już istnieje.");return}
+ const data={id:id||uid(),name,studentIds:selected("classStudents"),teacherIds:selected("classTeachers")};
+ if(id)Object.assign(classById(id),data);else db.classes.push(data);
+ data.studentIds.forEach(sid=>{const s=studentById(sid);if(s)s.classId=data.id});
+ logActivity("Zarządzanie klasą "+name);save();closeModal();renderPage();
+}
+function deleteClass(id){
+ if(!confirm("Usunąć klasę?"))return;
+ db.classes=db.classes.filter(c=>c.id!==id);
+ save();renderPage();
+}
+
+function accountsPage(){
+ if(!requireRole(["director"]))return "";
+ return heading("Konta użytkowników","Zarządzanie kontami i uprawnieniami.")+
+ `<div class="card"><div class="field"><input id="accountSearch" placeholder="Szukaj konta..." oninput="filterAccounts()"></div>
+ <div id="accountsTable">${accountTable(db.users)}</div>
+ <button class="btn" onclick="newAccount()">+ Dodaj konto</button></div>`;
+}
+function accountTable(users){
+ return table(["Użytkownik","E-mail","Rola","Status","Akcje"],users.map(u=>row([
+ u.first+" "+u.last,u.email,roles[u.role],
+ u.blocked?'<span class="pill red">Zablokowane</span>':'<span class="pill green">Aktywne</span>',
+ `<button class="btn secondary small" onclick="toggleBlock('${u.id}')">${u.blocked?"Odblokuj":"Zablokuj"}</button>
+ <button class="btn danger small" onclick="deleteUser('${u.id}')">Usuń</button>`
+ ])));
+}
+function filterAccounts(){
+ const q=document.getElementById("accountSearch").value.toLowerCase();
+ document.getElementById("accountsTable").innerHTML=accountTable(db.users.filter(u=>(u.first+" "+u.last+" "+u.email).toLowerCase().includes(q)));
+}
+function newAccount(){
+ if(!requireRole(["director"]))return;
+ openModal("Dodaj konto",`
+ <form onsubmit="createAccount(event)">
+ <div class="form-grid">
+ <div class="field"><label>Imię</label><input id="af" required></div>
+ <div class="field"><label>Nazwisko</label><input id="al" required></div>
+ <div class="field"><label>E-mail</label><input id="ae" type="email" required></div>
+ <div class="field"><label>Hasło</label><input id="ap" minlength="6" required></div>
+ <div class="field"><label>Rola</label><select id="ar">
+ <option value="teacher">Nauczyciel</option><option value="pedagogue">Pedagog</option>
+ <option value="student">Uczeń</option></select></div>
+ </div><button class="btn">Utwórz</button></form>`);
+}
+function createAccount(e){
+ e.preventDefault();
+ const email=document.getElementById("ae").value;
+ if(findUser(email)){showToast("E-mail zajęty.");return}
+ db.users.push({id:uid(),first:document.getElementById("af").value,last:document.getElementById("al").value,
+ email,password:document.getElementById("ap").value,role:document.getElementById("ar").value,
+ blocked:false,classes:[]});
+ save();closeModal();renderPage();
+}
+function toggleBlock(id){
+ if(!requireRole(["director"]))return;
+ if(id==="director"){showToast("Nie można zablokować konta głównego.");return}
+ const u=db.users.find(x=>x.id===id);u.blocked=!u.blocked;
+ save();renderPage();
+}
+function deleteUser(id){
+ if(!requireRole(["director"]))return;
+ if(id==="director"){showToast("Nie można usunąć konta dyrektora.");return}
+ if(!confirm("Czy na pewno usunąć konto?"))return;
+ db.users=db.users.filter(u=>u.id!==id);
+ db.classes.forEach(c=>c.teacherIds=c.teacherIds.filter(x=>x!==id));
+ save();renderPage();
+}
+
+/* =========================
+   KODY REJESTRACYJNE
+========================= */
+
+function generateCode(){
+ const chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+ let code="";
+ for(let i=0;i<10;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+ return code;
+}
+function teacherCodesPage(){
+ if(!requireRole(["director"]))return "";
+ return heading("Kody nauczycieli","Jednorazowe kody rejestracyjne.",
+ `<button class="btn" onclick="createCode('teacher')">+ Generuj kod</button>`)+
+ codeTable(db.teacherCodes,false);
+}
+function parentCodesPage(){
+ if(!requireRole(["director"]))return "";
+ return heading("Kody rodzica","Generuj kod przypisany do konkretnego ucznia.",
+ `<button class="btn" onclick="createCode('parent')">+ Generuj kod</button>`)+
+ codeTable(db.parentCodes,true);
+}
+function createCode(type){
+ if(!requireRole(["director"]))return;
+ if(type==="parent"){
+  openModal("Generuj kod rodzica",`
+  <div class="field"><label>Wybierz ucznia</label>
+  <select id="codeStudent">${db.students.map(s=>`<option value="${s.id}">${s.first} ${s.last} — ${classById(s.classId)?.name||""}</option>`).join("")}</select></div>
+  <button class="btn" onclick="generateParentCode()">Generuj kod</button>`);
+ }else{
+  let code=generateCode();
+  while(db.teacherCodes.some(c=>c.code===code))code=generateCode();
+  db.teacherCodes.push({id:uid(),code,status:"active",created:today(),usedBy:null});
+  save();renderPage();showToast("Wygenerowano kod: "+code);
+ }
+}
+function generateParentCode(){
+ const studentId=document.getElementById("codeStudent").value;
+ let code=generateCode();
+ while(db.parentCodes.some(c=>c.code===code))code=generateCode();
+ db.parentCodes.push({id:uid(),code,status:"active",created:today(),studentId,usedBy:null});
+ save();closeModal();renderPage();showToast("Kod rodzica: "+code);
+}
+function codeTable(arr,parent){
+ return `<div class="card section">${table(["Kod","Uczeń","Status","Użyty przez","Akcje"],arr.map(c=>row([
+ `<b>${c.code}</b>`,
+ parent?studentName(c.studentId):"—",
+ c.status==="active"?'<span class="pill green">Aktywny</span>':c.status==="used"?'<span class="pill">Wykorzystany</span>':'<span class="pill red">Unieważniony</span>',
+ c.usedBy||"—",
+ `<div class="actions">${c.status==="active"?`<button class="btn secondary small" onclick="copyCode('${c.code}')">Kopiuj</button><button class="btn danger small" onclick="revokeCode('${parent?"parent":"teacher"}','${c.id}')">Unieważnij</button>`:"—"}</div>`
+ ])))}</div>`;
+}
+function copyCode(code){
+ navigator.clipboard?.writeText(code).then(()=>showToast("Kod skopiowany.")).catch(()=>showToast("Kod: "+code));
+}
+function revokeCode(type,id){
+ if(!requireRole(["director"]))return;
+ const arr=type==="parent"?db.parentCodes:db.teacherCodes;
+ const c=arr.find(x=>x.id===id);if(c)c.status="revoked";
+ save();renderPage();
+}
+
+/* =========================
+   OCENY
+========================= */
+
+function gradesPage(){
+ const ids=allowedStudentIds();
+ const arr=db.grades.filter(g=>ids.includes(g.studentId));
+ const canEdit=isDirector()||isTeacher();
+ const action=canEdit?`<button class="btn" onclick="gradeForm()">+ Dodaj ocenę</button>`:"";
+ const rows=arr.map(g=>row([
+ studentName(g.studentId),g.subject,
+ `<b>${g.value}</b>`,g.weight,g.description,g.date,
+ canEdit?`<button class="btn secondary small" onclick="gradeForm('${g.id}')">Edytuj</button>
+ <button class="btn danger small" onclick="deleteGrade('${g.id}')">Usuń</button>`:"—"
+ ]));
+ return heading("Dziennik ocen","Oceny, średnie i historia ocen.",action)+
+ `<div class="card">${table(["Uczeń","Przedmiot","Ocena","Waga","Opis","Data","Akcje"],rows)}</div>
+ <div class="card section"><h2>Średnie uczniów</h2>
+ ${table(["Uczeń","Średnia"],ids.map(id=>row([studentName(id),average(id)])))}</div>`;
+}
+function gradeForm(id=null){
+ if(!requireRole(["director","teacher"]))return;
+ const g=id?db.grades.find(x=>x.id===id):null;
+ openModal(g?"Edytuj ocenę":"Dodaj ocenę",`
+ <form onsubmit="saveGrade(event,'${id||""}')">
+ <div class="field"><label>Uczeń</label><select id="gs" required>
+ ${db.students.filter(s=>canManageStudent(s.id)).map(s=>`<option value="${s.id}" ${g?.studentId===s.id?"selected":""}>${s.first} ${s.last}</option>`).join("")}
+ </select></div>
+ <div class="form-grid">
+ <div class="field"><label>Przedmiot</label><select id="gsub">${db.subjects.map(s=>`<option ${g?.subject===s?"selected":""}>${s}</option>`).join("")}</select></div>
+ <div class="field"><label>Ocena</label><select id="gv">${[1,2,3,4,5,6].map(n=>`<option ${g?.value===n?"selected":""}>${n}</option>`).join("")}</select></div>
+ <div class="field"><label>Waga</label><input id="gw" type="number" min="1" max="10" value="${g?.weight||1}"></div>
+ <div class="field"><label>Data</label><input id="gd" type="date" value="${g?.date||today()}"></div>
+ </div>
+ <div class="field"><label>Opis</label><input id="gdesc" value="${g?.description||""}"></div>
+ <button class="btn">Zapisz ocenę</button></form>`);
+}
+function saveGrade(e,id){
+ e.preventDefault();
+ const studentId=document.getElementById("gs").value;
+ if(!canManageStudent(studentId)){showToast("Brak uprawnień.");return}
+ const data={studentId,subject:document.getElementById("gsub").value,
+ value:Number(document.getElementById("gv").value),
+ weight:Number(document.getElementById("gw").value),
+ date:document.getElementById("gd").value,
+ description:document.getElementById("gdesc").value};
+ if(!data.weight||data.weight<1){showToast("Nieprawidłowa waga.");return}
+ if(id){
+  const g=db.grades.find(x=>x.id===id);Object.assign(g,data);
+ }else db.grades.push({id:uid(),...data});
+ addNotification(studentId,"Nowa ocena","Dodano ocenę z przedmiotu "+data.subject+".");
+ logActivity("Zmiana oceny ucznia "+studentName(studentId));
+ save();closeModal();renderPage();
+}
+function deleteGrade(id){
+ if(!requireRole(["director","teacher"]))return;
+ const g=db.grades.find(x=>x.id===id);
+ if(!g||!canManageStudent(g.studentId))return;
+ if(!confirm("Usunąć ocenę?"))return;
+ db.grades=db.grades.filter(x=>x.id!==id);
+ save();renderPage();
+}
+
+/* =========================
+   UWAGI I POCHWAŁY
+========================= */
+
+function behaviorPage(){
+ const ids=allowedStudentIds();
+ const arr=db.behavior.filter(b=>ids.includes(b.studentId));
+ const canEdit=isDirector()||isTeacher()||isPedagogue();
+ return heading("Uwagi i pochwały","Historia zachowania uczniów.",
+ canEdit?`<button class="btn" onclick="behaviorForm()">+ Dodaj wpis</button>`:"")+
+ `<div class="card">${table(["Uczeń","Rodzaj","Treść","Data","Autor","Akcje"],arr.map(b=>row([
+ studentName(b.studentId),b.type==="positive"?'<span class="pill green">Pochwała</span>':'<span class="pill red">Uwaga</span>',
+ b.text,b.date,b.author,
+ canEdit?`<button class="btn danger small" onclick="deleteBehavior('${b.id}')">Usuń</button>`:"—"
+ ])))}</div>`;
+}
+function behaviorForm(){
+ if(!requireRole(["director","teacher","pedagogue"]))return;
+ openModal("Dodaj uwagę lub pochwałę",`
+ <form onsubmit="saveBehavior(event)">
+ <div class="field"><label>Uczeń</label><select id="bs">${db.students.filter(s=>canManageStudent(s.id)).map(s=>`<option value="${s.id}">${s.first} ${s.last}</option>`).join("")}</select></div>
+ <div class="field"><label>Rodzaj</label><select id="bt"><option value="positive">Pochwała</option><option value="negative">Uwaga</option></select></div>
+ <div class="field"><label>Treść</label><textarea id="btext" required></textarea></div>
+ <button class="btn">Zapisz wpis</button></form>`);
+}
+function saveBehavior(e){
+ e.preventDefault();
+ const studentId=document.getElementById("bs").value;
+ if(!canManageStudent(studentId))return;
+ const b={id:uid(),studentId,type:document.getElementById("bt").value,
+ text:document.getElementById("btext").value,date:today(),
+ author:currentUser.first+" "+currentUser.last};
+ db.behavior.push(b);
+ addNotification(studentId,b.type==="positive"?"Pochwała":"Nowa uwaga",b.text);
+ save();closeModal();renderPage();
+}
+function deleteBehavior(id){
+ if(!requireRole(["director","teacher","pedagogue"]))return;
+ const b=db.behavior.find(x=>x.id===id);
+ if(!b||!canManageStudent(b.studentId))return;
+ db.behavior=db.behavior.filter(x=>x.id!==id);
+ save();renderPage();
+}
+
+/* =========================
+   FREKWENCJA
+========================= */
+
+function attendancePage(){
+ const ids=allowedStudentIds();
+ const arr=db.attendance.filter(a=>ids.includes(a.studentId));
+ const canEdit=isDirector()||isTeacher();
+ return heading("Frekwencja","Obecności, spóźnienia i nieobecności.",
+ canEdit?`<button class="btn" onclick="attendanceForm()">+ Wpisz obecność</button>`:"")+
+ `<div class="card">${table(["Uczeń","Data","Status","Uwagi"],arr.map(a=>row([
+ studentName(a.studentId),a.date,
+ a.status==="present"?'<span class="pill green">Obecny</span>':a.status==="late"?'<span class="pill orange">Spóźnienie</span>':'<span class="pill red">Nieobecny</span>',
+ a.note||"—"
+ ])))}</div>`;
+}
+function attendanceForm(){
+ if(!requireRole(["director","teacher"]))return;
+ openModal("Wpisz frekwencję",`
+ <form onsubmit="saveAttendance(event)">
+ <div class="field"><label>Uczeń</label><select id="as">${db.students.filter(s=>canManageStudent(s.id)).map(s=>`<option value="${s.id}">${s.first} ${s.last}</option>`).join("")}</select></div>
+ <div class="field"><label>Data</label><input id="ad" type="date" value="${today()}"></div>
+ <div class="field"><label>Status</label><select id="ast"><option value="present">Obecny</option><option value="absent">Nieobecny</option><option value="late">Spóźnienie</option></select></div>
+ <div class="field"><label>Uwagi</label><input id="an"></div>
+ <button class="btn">Zapisz</button></form>`);
+}
+function saveAttendance(e){
+ e.preventDefault();
+ const studentId=document.getElementById("as").value;
+ if(!canManageStudent(studentId))return;
+ db.attendance.push({id:uid(),studentId,date:document.getElementById("ad").value,
+ status:document.getElementById("ast").value,note:document.getElementById("an").value,excused:false});
+ addNotification(studentId,"Zmiana frekwencji","Dodano wpis frekwencji.");
+ save();closeModal();renderPage();
+}
+
+/* =========================
+   ZADANIA DOMOWE I SPRAWDZIANY
+========================= */
+
+function genericSchoolPage(type){
+ const homework=type==="homework";
+ const arr=homework?db.homework:db.tests;
+ const classes=classForUser();
+ const records=arr.filter(x=>classes.includes(x.classId));
+ const canEdit=isDirector()||isTeacher();
+ const add=canEdit?`<button class="btn" onclick="schoolItemForm('${type}')">+ Dodaj</button>`:"";
+ return heading(homework?"Zadania domowe":"Sprawdziany",homework?"Prace do wykonania.":"Nadchodzące sprawdziany.",add)+
+ `<div class="card">${table(["Klasa","Przedmiot","Nazwa","Termin","Opis","Akcje"],records.map(x=>row([
+ classById(x.classId)?.name||"—",x.subject,x.title,x.date,x.description||"—",
+ canEdit?`<button class="btn danger small" onclick="deleteSchoolItem('${type}','${x.id}')">Usuń</button>`:"—"
+ ])))}</div>`;
+}
+function homeworkPage(){return genericSchoolPage("homework")}
+function testsPage(){return genericSchoolPage("tests")}
+function schoolItemForm(type){
+ if(!requireRole(["director","teacher"]))return;
+ const homework=type==="homework";
+ openModal(homework?"Nowe zadanie":"Nowy sprawdzian",`
+ <form onsubmit="saveSchoolItem(event,'${type}')">
+ <div class="field"><label>Klasa</label><select id="ic">${db.classes.filter(c=>classForUser().includes(c.id)).map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select></div>
+ <div class="field"><label>Przedmiot</label><select id="isub">${db.subjects.map(s=>`<option>${s}</option>`).join("")}</select></div>
+ <div class="field"><label>Nazwa</label><input id="ititle" required></div>
+ <div class="field"><label>Termin</label><input id="idate" type="date" required></div>
+ <div class="field"><label>Opis</label><textarea id="idesc"></textarea></div>
+ <button class="btn">Zapisz</button></form>`);
+}
+function saveSchoolItem(e,type){
+ e.preventDefault();
+ const classId=document.getElementById("ic").value;
+ if(!classForUser().includes(classId))return;
+ const obj={id:uid(),classId,subject:document.getElementById("isub").value,
+ title:document.getElementById("ititle").value,
+ date:document.getElementById("idate").value,
+ description:document.getElementById("idesc").value};
+ (type==="homework"?db.homework:db.tests).push(obj);
+ classById(classId).studentIds.forEach(id=>addNotification(id,type==="homework"?"Nowe zadanie":"Nowy sprawdzian",obj.title));
+ save();closeModal();renderPage();
+}
+function deleteSchoolItem(type,id){
+ if(!requireRole(["director","teacher"]))return;
+ const arr=type==="homework"?db.homework:db.tests;
+ const item=arr.find(x=>x.id===id);
+ if(!item||!classForUser().includes(item.classId))return;
+ if(!confirm("Usunąć wpis?"))return;
+ const index=arr.findIndex(x=>x.id===id);arr.splice(index,1);
+ save();renderPage();
+}
+
+/* =========================
+   ZEBRANIA I KALENDARZ
+========================= */
+
+function meetingsPage(){
+ const ids=allowedStudentIds();
+ const arr=db.meetings.filter(m=>isDirector()||m.classIds.some(id=>classForUser().includes(id)));
+ const canEdit=isDirector()||isTeacher()||isPedagogue();
+ return heading("Zebrania i spotkania","Terminy spotkań z rodzicami.",
+ canEdit?`<button class="btn" onclick="meetingForm()">+ Dodaj spotkanie</button>`:"")+
+ `<div class="card">${table(["Temat","Termin","Miejsce","Klasy"],arr.map(m=>row([
+ m.title,m.date,m.place,m.classIds.map(id=>classById(id)?.name).join(", ")
+ ])))}</div>`;
+}
+function meetingForm(){
+ if(!requireRole(["director","teacher","pedagogue"]))return;
+ openModal("Dodaj zebranie",`
+ <form onsubmit="saveMeeting(event)">
+ <div class="field"><label>Temat</label><input id="mt" required></div>
+ <div class="field"><label>Termin</label><input id="md" type="datetime-local" required></div>
+ <div class="field"><label>Miejsce</label><input id="mp"></div>
+ <div class="field"><label>Klasa</label><select id="mc">${db.classes.filter(c=>isDirector()||classForUser().includes(c.id)).map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select></div>
+ <button class="btn">Zapisz</button></form>`);
+}
+function saveMeeting(e){
+ e.preventDefault();
+ const classId=document.getElementById("mc").value;
+ if(!classForUser().includes(classId))return;
+ const m={id:uid(),title:document.getElementById("mt").value,
+ date:document.getElementById("md").value,place:document.getElementById("mp").value,
+ classIds:[classId]};
+ db.meetings.push(m);
+ classById(classId).studentIds.forEach(id=>addNotification(id,"Nowe zebranie",m.title));
+ save();closeModal();renderPage();
+}
+function calendarPage(){
+ const year=new Date().getFullYear(),month=new Date().getMonth();
+ const first=new Date(year,month,1).getDay();
+ const days=new Date(year,month+1,0).getDate();
+ const events=db.events.filter(e=>isDirector()||classForUser().includes(e.classId));
+ let cells="";
+ for(let i=0;i<(first+6)%7;i++)cells+="<div></div>";
+ for(let d=1;d<=days;d++){
+  const date=`${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  const found=events.filter(e=>e.date===date);
+  cells+=`<div class="day ${date===today()?"today":""} ${found.length?"event":""}">
+  <b>${d}</b>${found.map(e=>e.title).join("<br>")}</div>`;
+ }
+ return heading("Kalendarz szkolny","Terminy, wydarzenia i spotkania.",
+ isDirector()||isTeacher()?`<button class="btn" onclick="eventForm()">+ Dodaj wydarzenie</button>`:"")+
+ `<div class="card"><h2>${new Date(year,month).toLocaleDateString("pl-PL",{month:"long",year:"numeric"})}</h2>
+ <div class="calendar">${["Pon","Wt","Śr","Czw","Pt","Sob","Niedz"].map(x=>`<div><b>${x}</b></div>`).join("")}${cells}</div></div>`;
+}
+function eventForm(){
+ if(!requireRole(["director","teacher"]))return;
+ openModal("Nowe wydarzenie",`
+ <form onsubmit="saveEvent(event)">
+ <div class="field"><label>Nazwa</label><input id="et" required></div>
+ <div class="field"><label>Data</label><input id="ed" type="date" required></div>
+ <div class="field"><label>Klasa</label><select id="ec">${db.classes.filter(c=>classForUser().includes(c.id)).map(c=>`<option value="${c.id}">${c.name}</option>`).join("")}</select></div>
+ <button class="btn">Zapisz</button></form>`);
+}
+function saveEvent(e){
+ e.preventDefault();
+ const classId=document.getElementById("ec").value;
+ if(!classForUser().includes(classId))return;
+ db.events.push({id:uid(),title:document.getElementById("et").value,
+ date:document.getElementById("ed").value,classId});
+ save();closeModal();renderPage();
+}
+
+/* =========================
+   WIADOMOŚCI
+========================= */
+
+function messagesPage(){
+ const msgs=db.messages.filter(m=>m.to===currentUser.id||m.from===currentUser.id||m.to==="all");
+ return heading("Wiadomości","Komunikacja z użytkownikami szkoły.",
+ `<button class="btn" onclick="messageForm()">+ Nowa wiadomość</button>`)+
+ `<div class="card">${msgs.slice().reverse().map(m=>`
+ <div class="message"><b>${m.title}</b>
+ <p>${m.text}</p><small class="muted">Od: ${m.fromName} • ${m.date}</small></div>`).join("")||'<div class="empty">Brak wiadomości.</div>'}</div>`;
+}
+function messageForm(){
+ openModal("Nowa wiadomość",`
+ <form onsubmit="sendMessage(event)">
+ <div class="field"><label>Odbiorca</label><select id="mr">
+ <option value="all">Wszyscy użytkownicy</option>
+ ${db.users.filter(u=>u.id!==currentUser.id&&!u.blocked).map(u=>`<option value="${u.id}">${u.first} ${u.last} (${roles[u.role]})</option>`).join("")}
+ </select></div>
+ <div class="field"><label>Temat</label><input id="mtitle" required></div>
+ <div class="field"><label>Treść</label><textarea id="mtext" required></textarea></div>
+ <button class="btn">Wyślij wiadomość</button></form>`);
+}
+function sendMessage(e){
+ e.preventDefault();
+ const to=document.getElementById("mr").value;
+ if(to==="all"&&!isDirector()){showToast("Tylko dyrektor może wysyłać wiadomości do wszystkich.");return}
+ if(to!=="all"&&!db.users.some(u=>u.id===to))return;
+ const msg={id:uid(),from:currentUser.id,fromName:currentUser.first+" "+currentUser.last,
+ to,title:document.getElementById("mtitle").value,
+ text:document.getElementById("mtext").value,date:new Date().toLocaleString("pl-PL")};
+ db.messages.push(msg);
+ if(to!=="all")addUserNotification(to,"Nowa wiadomość",msg.title);
+ else db.users.forEach(u=>{if(u.id!==currentUser.id)addUserNotification(u.id,"Nowa wiadomość",msg.title)});
+ save();closeModal();renderPage();showToast("Wiadomość wysłana.");
+}
+
+/* =========================
+   POWIADOMIENIA
+========================= */
+
+function addNotification(studentId,title,text){
+ const student=studentById(studentId);
+ if(!student)return;
+ const targets=db.users.filter(u=>u.studentId===studentId);
+ targets.forEach(u=>addUserNotification(u.id,title,text));
+}
+function addUserNotification(userId,title,text){
+ db.notifications.push({id:uid(),userId,title,text,date:new Date().toLocaleString("pl-PL")});
+}
+function notificationsPage(){
+ const arr=db.notifications.filter(n=>n.userId===currentUser.id);
+ return heading("Powiadomienia","Informacje z dziennika.")+
+ `<div class="card">${arr.slice().reverse().map(n=>`<div class="message"><b>${n.title}</b><p>${n.text}</p><small class="muted">${n.date}</small></div>`).join("")||'<div class="empty">Nie masz powiadomień.</div>'}</div>`;
+}
+
+/* =========================
+   PEDAGOG I NOTATKI
+========================= */
+
+function notesPage(){
+ if(!requireRole(["pedagogue","director"]))return "";
+ return heading("Notatki pedagoga","Prywatne notatki demonstracyjne.",
+ `<button class="btn" onclick="noteForm()">+ Dodaj notatkę</button>`)+
+ `<div class="card">${table(["Uczeń","Treść","Data","Akcje"],db.notes.map(n=>row([
+ studentName(n.studentId),n.text,n.date,
+ `<button class="btn danger small" onclick="deleteNote('${n.id}')">Usuń</button>`
+ ])))}</div>`;
+}
+function noteForm(){
+ openModal("Nowa notatka",`
+ <form onsubmit="saveNote(event)">
+ <div class="field"><label>Uczeń</label><select id="ns">${db.students.map(s=>`<option value="${s.id}">${s.first} ${s.last}</option>`).join("")}</select></div>
+ <div class="field"><label>Notatka</label><textarea id="nt" required></textarea></div>
+ <button class="btn">Zapisz</button></form>`);
+}
+function saveNote(e){
+ e.preventDefault();
+ if(!requireRole(["pedagogue","director"]))return;
+ db.notes.push({id:uid(),studentId:document.getElementById("ns").value,
+ text:document.getElementById("nt").value,date:today()});
+ save();closeModal();renderPage();
+}
+function deleteNote(id){
+ if(!requireRole(["pedagogue","director"]))return;
+ db.notes=db.notes.filter(n=>n.id!==id);save();renderPage();
+}
+
+/* =========================
+   USPRAWIEDLIWIENIA
+========================= */
+
+function excusesPage(){
+ if(!requireRole(["parent"]))return "";
+ const arr=db.attendance.filter(a=>a.studentId===currentUser.studentId);
+ return heading("Usprawiedliwienia","Zgłoś usprawiedliwienie nieobecności.")+
+ `<div class="card">
+ <form onsubmit="submitExcuse(event)">
+ <div class="field"><label>Wybierz datę nieobecności</label><input id="excDate" type="date" required></div>
+ <div class="field"><label>Powód</label><textarea id="excText" required></textarea></div>
+ <button class="btn">Wyślij usprawiedliwienie</button></form>
+ <div class="section"><h2>Historia nieobecności</h2>
+ ${table(["Data","Status","Usprawiedliwienie"],arr.map(a=>row([
+ a.date,a.status,a.excused?'<span class="pill green">Usprawiedliwiona</span>':'<span class="pill orange">Oczekuje</span>'
+ ])))}</div></div>`;
+}
+function submitExcuse(e){
+ e.preventDefault();
+ if(!requireRole(["parent"]))return;
+ const date=document.getElementById("excDate").value;
+ const text=document.getElementById("excText").value;
+ db.attendance.push({id:uid(),studentId:currentUser.studentId,date,
+ status:"absent",note:"Usprawiedliwienie rodzica: "+text,excused:false,pending:true});
+ addUserNotification(db.users.find(u=>u.role==="director")?.id,"Nowe usprawiedliwienie",
+ studentName(currentUser.studentId)+" — "+date+": "+text);
+ save();renderPage();showToast("Usprawiedliwienie zostało wysłane.");
+}
+
+/* =========================
+   PROFIL I USTAWIENIA
+========================= */
+
+function profilePage(){
+ return heading("Mój profil","Informacje o zalogowanym użytkowniku.")+
+ `<div class="card" style="max-width:600px">
+ <div class="field"><label>Imię</label><input value="${currentUser.first}" disabled></div>
+ <div class="field"><label>Nazwisko</label><input value="${currentUser.last}" disabled></div>
+ <div class="field"><label>E-mail</label><input value="${currentUser.email}" disabled></div>
+ <div class="field"><label>Rola</label><input value="${roles[currentUser.role]}" disabled></div>
+ <button class="btn" onclick="passwordForm()">Zmień hasło</button></div>`;
+}
+function passwordForm(){
+ openModal("Zmień hasło",`
+ <form onsubmit="changePassword(event)">
+ <div class="field"><label>Aktualne hasło</label><input id="oldp" type="password" required></div>
+ <div class="field"><label>Nowe hasło</label><input id="newp" type="password" minlength="6" required></div>
+ <button class="btn">Zapisz hasło</button></form>`);
+}
+function changePassword(e){
+ e.preventDefault();
+ if(currentUser.password!==document.getElementById("oldp").value){showToast("Nieprawidłowe aktualne hasło.");return}
+ currentUser.password=document.getElementById("newp").value;
+ save();closeModal();showToast("Hasło zostało zmienione.");
+}
+function settingsPage(){
+ if(!requireRole(["director"]))return "";
+ return heading("Ustawienia szkoły","Konfiguracja dziennika.")+
+ `<div class="card"><form onsubmit="saveSettings(event)">
+ <div class="field"><label>Nazwa szkoły</label><input id="schoolName" value="${db.settings.schoolName}"></div>
+ <div class="field"><label>Rok szkolny</label><input id="schoolYear" value="${db.settings.year}"></div>
+ <button class="btn">Zapisz ustawienia</button></form></div>`;
+}
+function saveSettings(e){
+ e.preventDefault();
+ if(!requireRole(["director"]))return;
+ db.settings.schoolName=document.getElementById("schoolName").value;
+ db.settings.year=document.getElementById("schoolYear").value;
+ save();showToast("Zapisano ustawienia.");
+}
+
+/* =========================
+   HISTORIA AKTYWNOŚCI
+========================= */
+
+function activityPage(){
+ if(!requireRole(["director"]))return "";
+ return heading("Historia aktywności","Historia działań użytkowników.")+
+ `<div class="card">${table(["Użytkownik","Działanie","Data"],db.activity.slice().reverse().map(a=>row([a.user,a.action,a.date])))}</div>`;
+}
+
+/* =========================
+   IMPORT I EKSPORT JSON
+========================= */
+
+function dataPage(){
+ if(!requireRole(["director"]))return "";
+ return heading("Kopia danych","Eksportuj lub importuj dane dziennika.")+
+ `<div class="grid">
+ <div class="card"><h2>Eksport danych</h2><p class="muted">Zapisz całą bazę jako plik JSON.</p>
+ <button class="btn" onclick="exportData()">Eksportuj JSON</button></div>
+ <div class="card"><h2>Import danych</h2><p class="muted">Wczytaj wcześniej zapisany plik JSON.</p>
+ <input id="importFile" type="file" accept=".json,application/json">
+ <button class="btn" onclick="importData()">Importuj dane</button></div>
+ </div><div class="notice">Import zastępuje obecną bazę danych. Przed importem wykonaj kopię zapasową.</div>`;
+}
+function exportData(){
+ if(!requireRole(["director"]))return;
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="edupanel-backup.json";a.click();
+ URL.revokeObjectURL(url);
+}
+function importData(){
+ if(!requireRole(["director"]))return;
+ const file=document.getElementById("importFile").files[0];
+ if(!file){showToast("Wybierz plik JSON.");return}
+ if(!confirm("Import zastąpi wszystkie aktualne dane. Kontynuować?"))return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result);
+   const required=["users","students","classes","grades","behavior","attendance",
+   "homework","tests","meetings","messages","teacherCodes","parentCodes",
+   "events","activity","notifications","settings"];
+   if(!obj||typeof obj!=="object"||required.some(k=>!Array.isArray(obj[k])&&typeof obj[k]!=="object")){
+    throw Error("Nieprawidłowa struktura.");
+   }
+   if(!obj.users.some(u=>u.role==="director"))throw Error("Brak konta dyrektora.");
+   const validRoles=Object.keys(roles);
+   if(obj.users.some(u=>!u.id||!u.email||!validRoles.includes(u.role)))throw Error("Nieprawidłowe konta.");
+   if(obj.grades.some(g=>!obj.students.some(s=>s.id===g.studentId)||g.value<1||g.value>6))throw Error("Nieprawidłowe oceny.");
+   if(obj.parentCodes.some(c=>!obj.students.some(s=>s.id===c.studentId)))throw Error("Nieprawidłowe kody rodzica.");
+   db=obj;save();logout();showToast("Dane zaimportowane poprawnie.");
+  }catch(e){showToast("Import nieudany: "+e.message)}
+ };
+ reader.readAsText(file);
+}
+
+/* =========================
+   MODALE
+========================= */
+
+function openModal(title,content){
+ document.getElementById("modalTitle").textContent=title;
+ document.getElementById("modalContent").innerHTML=content;
+ document.getElementById("modal").classList.remove("hidden");
+}
+function closeModal(){document.getElementById("modal").classList.add("hidden")}
+document.getElementById("modal").addEventListener("click",e=>{
+ if(e.target.id==="modal")closeModal();
+});
+
+/* =========================
+   FUNKCJE POMOCNICZE
+========================= */
+
+function addNotificationForStudent(studentId,title,text){
+ addNotification(studentId,title,text);
+}
+function refresh(){
+ save();renderPage();
+}
+window.addEventListener("storage",()=>{
+ db=loadDB();
+ if(currentUser)renderPage();
+});
+
+/* =========================
+   OGRANICZENIE DOSTĘPU
+========================= */
+
+document.addEventListener("click",e=>{
+ const target=e.target.closest("[data-action]");
+ if(!target)return;
+});
+
+/* Automatyczne uruchomienie */
+if(currentUser)navigate("dashboard");
+
+</script>
+</body>
+</html>
